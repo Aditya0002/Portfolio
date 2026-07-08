@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aditya Rajput — Portfolio</title>
+<link rel="icon" href="favicon-light.svg" media="(prefers-color-scheme: light)" type="image/svg+xml" />
+<link rel="icon" href="favicon-dark.svg" media="(prefers-color-scheme: dark)" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "Instrument Serif", Georgia, serif; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: rgba(139,69,19,0.5); color: #fff; }
+
+  /* ─────────── SHADER HERO ─────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .mesh { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+  .mesh canvas { display: block; width: 100% !important; height: 100% !important; }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    will-change: transform;
+  }
+  .b1 {
+    width: 75vw; height: 75vw; top: -18%; left: -12%;
+    background: radial-gradient(circle at 50% 50%, #8B4513 0%, rgba(139,69,19,0) 68%);
+    animation: float1 19s var(--ease) infinite alternate;
+  }
+  .b2 {
+    width: 65vw; height: 65vw; bottom: -22%; right: -14%;
+    background: radial-gradient(circle at 50% 50%, #5D4037 0%, rgba(93,64,55,0) 70%);
+    animation: float2 23s var(--ease) infinite alternate;
+  }
+  .b3 {
+    width: 48vw; height: 48vw; top: 28%; left: 32%;
+    background: radial-gradient(circle at 50% 50%, #A0522D 0%, rgba(160,82,45,0) 72%);
+    animation: float3 17s var(--ease) infinite alternate;
+  }
+  .b4 {
+    width: 58vw; height: 58vw; top: -8%; right: -8%;
+    background: radial-gradient(circle at 50% 50%, #3E2723 0%, rgba(62,39,35,0) 70%);
+    animation: float4 26s var(--ease) infinite alternate;
+  }
+  .b5 {
+    width: 26vw; height: 26vw; top: 16%; left: 44%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 66%);
+    animation: float5 14s var(--ease) infinite alternate;
+  }
+  @keyframes float1 { from { transform: translate(0,0) scale(1); } to { transform: translate(8vw,6vh) scale(1.18); } }
+  @keyframes float2 { from { transform: translate(0,0) scale(1.05); } to { transform: translate(-9vw,-7vh) scale(0.9); } }
+  @keyframes float3 { from { transform: translate(0,0) scale(0.95); } to { transform: translate(-7vw,8vh) scale(1.22); } }
+  @keyframes float4 { from { transform: translate(0,0) scale(1); } to { transform: translate(6vw,-6vh) scale(1.12); } }
+  @keyframes float5 { from { transform: translate(0,0) scale(0.8); opacity: 0.5; } to { transform: translate(-6vw,4vh) scale(1.3); opacity: 0.9; } }
+
+  .grain {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0.05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .hero-veil {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 48%, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 38%, rgba(0,0,0,0.62) 100%),
+      linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 70%, #000 100%);
+  }
+
+  /* ─────────── HEADER ─────────── */
+  header.nav {
+    position: relative; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px;
+  }
+  .logo { font-size: 24px; font-style: italic; letter-spacing: -0.02em; }
+  .nav-links { display: flex; align-items: center; gap: 8px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8); font-size: 12px; font-weight: 300;
+    padding: 8px 12px; border-radius: 999px; transition: all 0.2s ease;
+  }
+  .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+  #gooey-btn {
+    position: relative; display: inline-flex; align-items: center;
+    height: 36px;
+    background: #fff; border-radius: 999px; border: none; cursor: pointer;
+    overflow: hidden;
+    padding: 0 18px 0 22px;
+    gap: 0;
+    transition: padding 0.35s cubic-bezier(0.34,1.56,0.64,1), gap 0.35s ease;
+  }
+  #gooey-btn:hover { padding: 0 14px 0 20px; gap: 8px; }
+  #gooey-btn .talk {
+    font-size: 13px; font-weight: 500; color: #000;
+    white-space: nowrap; background: none; border: none;
+    cursor: pointer; padding: 0; line-height: 1;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #gooey-btn .arrow {
+    display: flex; align-items: center; justify-content: center;
+    width: 0; height: 20px; overflow: hidden; color: #000;
+    transition: width 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+    opacity: 0; flex-shrink: 0;
+  }
+  #gooey-btn:hover .arrow { width: 16px; opacity: 1; }
+  #gooey-btn:hover { background: #f0f0f0; }
+
+  .hero-greeting { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.6); letter-spacing: 0.01em; margin-bottom: 10px; }
+
+  /* ─────────── HERO CONTENT ─────────── */
+  .hero-main {
+    position: relative; z-index: 20; flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 24px 8vh;
+  }
+  .hero-inner { text-align: center; max-width: 680px; }
+
+  /* ─── iOS Liquid-Glass Card ─── */
+  .glass-card {
+    position: relative;
+    padding: 30px 36px 28px;
+    border-radius: 30px;
+    isolation: isolate;
+    /* low base tint so the animation reads through */
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.025) 0%,
+      rgba(255,255,255,0.04) 50%,
+      rgba(255,255,255,0.06) 100%
+    );
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      0 1.5px 0 0 rgba(255,255,255,0.26) inset,   /* top specular edge */
+      0 -1px 0 0 rgba(255,255,255,0.04) inset,
+      0 26px 60px -26px rgba(0,0,0,0.5),
+      0 6px 22px -10px rgba(0,0,0,0.32);
+    overflow: hidden;
+    transition: transform 0.5s var(--ease), border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+  .glass-card:hover {
+    border-color: rgba(255,255,255,0.2);
+  }
+  /* Cursor-tracking frost light */
+  .glass-glow {
+    position: absolute; inset: 0; z-index: 0; border-radius: inherit;
+    pointer-events: none; overflow: hidden;
+    opacity: 0; transition: opacity 0.6s var(--ease);
+  }
+  .glass-card:hover .glass-glow { opacity: 1; }
+  .glass-glow::before {
+    content: ''; position: absolute;
+    left: var(--gx, 50%); top: var(--gy, 50%);
+    width: 560px; height: 560px; transform: translate(-50%, -50%);
+    border-radius: 50%;
+    transition: left 0.22s var(--ease), top 0.22s var(--ease);
+    background: radial-gradient(circle at center,
+      rgba(255,255,255,0.12) 0%,
+      rgba(255,255,255,0.08) 18%,
+      rgba(255,255,255,0.045) 38%,
+      rgba(255,255,255,0.018) 58%,
+      rgba(255,255,255,0) 78%);
+    filter: blur(26px);
+  }
+  .glass-card > :not(.glass-glow) { position: relative; z-index: 1; }
+  /* Frost layer — gradient mask: light blur on top → medium at bottom, with liquid morph */
+  .glass-card::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    backdrop-filter: blur(14px) saturate(185%) url(#glass-morph);
+    -webkit-backdrop-filter: blur(14px) saturate(185%) url(#glass-morph);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 45%, #000 100%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 45%, #000 100%);
+  }
+  /* Reflection sweep — bright top-left fading down */
+  .glass-card::after {
+    content: '';
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      rgba(255,255,255,0.16) 0%,
+      rgba(255,255,255,0.05) 22%,
+      rgba(255,255,255,0) 50%,
+      rgba(255,255,255,0.03) 100%
+    );
+  }
+  @media (max-width: 560px) { .glass-card { padding: 26px 24px 26px; border-radius: 24px; } }
+  .badge {
+    display: inline-flex; align-items: center; position: relative;
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 18px;
+    background: rgba(255,255,255,0.05); backdrop-filter: blur(6px);
+    filter: url(#glass-effect);
+  }
+  .badge .topline {
+    position: absolute; top: 0; left: 4px; right: 4px; height: 1px; border-radius: 999px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.25), transparent);
+  }
+  .badge span { font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.9); position: relative; z-index: 1; white-space: nowrap; }
+  .hero h1 {
+    font-size: clamp(2.6rem, 6vw, 3.9rem); line-height: 1.04; letter-spacing: -0.03em;
+    font-weight: 300; margin-bottom: 32px;
+  }
+  .hero h1 em { font-style: italic; font-weight: 500; }
+  .hero p.lead {
+    font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.62);
+    line-height: 1.7; margin: 0 auto 14px; max-width: 560px;
+  }
+  .hero-meta {
+    font-size: 11px; font-weight: 400; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.28); margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+  .hero-name {
+    font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.5);
+    letter-spacing: 0.04em; margin-bottom: 28px;
+  }
+  .hero-btns { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 32px; border-radius: 999px; font-size: 12px; font-weight: 400;
+    cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  }
+  .btn-ghost { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+  .btn-solid { background: #fff; border: 1px solid #fff; color: #000; }
+  .btn-solid:hover { background: rgba(255,255,255,0.9); }
+
+  /* ─────────── SCROLL INDICATOR ─────────── */
+  .scroll-indicator {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.55); transition: color 0.2s ease; text-decoration: none;
+  }
+  .scroll-indicator:hover { color: rgba(255,255,255,0.9); }
+  .scroll-label { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; }
+  .scroll-arrow {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    animation: bounceDown 1.8s ease-in-out infinite;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .scroll-indicator:hover .scroll-arrow { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.08); }
+  @keyframes bounceDown {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(5px); }
+  }
+
+  /* ─────────── SECTIONS ─────────── */
+  section.block { position: relative; z-index: 20; background: #000; }
+  /* Work area sits on transparent bg so the wave shader shows through;
+     body is #000 so the masked edges blend into pure black. */
+  #work { background: transparent; }
+  #work > .wrap { position: relative; z-index: 2; }
+  .work-wave {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    /* Fade to black at the top (gap below hero) and bottom (gap above about),
+       leaving black margin bands where neither shader interferes. */
+    -webkit-mask-image: linear-gradient(to bottom,
+      rgba(0,0,0,0) 0%, rgba(0,0,0,0) 6%,
+      #000 17%, #000 84%,
+      rgba(0,0,0,0) 95%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom,
+      rgba(0,0,0,0) 0%, rgba(0,0,0,0) 6%,
+      #000 17%, #000 84%,
+      rgba(0,0,0,0) 95%, rgba(0,0,0,0) 100%);
+  }
+  .work-wave canvas {
+    position: sticky; top: 0; display: block;
+    width: 100%; height: 100vh;
+    opacity: 0.9;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  @media (min-width: 768px) { .wrap { padding: 0 48px; } }
+
+  .eyebrow { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 16px; }
+
+  /* Selected Works */
+  #work { padding: 128px 0; }
+  @media (min-width: 768px) { #work { padding: 160px 0; } }
+  .works-head { margin-bottom: 96px; }
+  @media (min-width: 768px) { .works-head { margin-bottom: 128px; } }
+  .works-head h3 { font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+  /* Widen the works section so cards span more of the viewport */
+  #work .wrap { max-width: 1640px; }
+  @media (min-width: 1024px) { #work .wrap { padding: 0 56px; } }
+  .works-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  @media (min-width: 768px) { .works-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+
+  .tilt { perspective: 1000px; }
+  .tilt-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.15s ease-out; }
+  /* Cards adopt the hero liquid-glass treatment */
+  .card {
+    position: relative; height: 100%; border-radius: 30px; isolation: isolate;
+    overflow: hidden; padding: 36px;
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.025) 0%,
+      rgba(255,255,255,0.04) 50%,
+      rgba(255,255,255,0.06) 100%
+    );
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+      0 1.5px 0 0 rgba(255,255,255,0.26) inset,
+      0 -1px 0 0 rgba(255,255,255,0.04) inset,
+      0 26px 60px -26px rgba(0,0,0,0.5),
+      0 6px 22px -10px rgba(0,0,0,0.32);
+    transition: border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+  @media (min-width: 768px) { .card { padding: 44px; } }
+  .card:hover { border-color: rgba(255,255,255,0.2); }
+  /* Frost layer with liquid morph */
+  .card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    backdrop-filter: blur(14px) saturate(185%) url(#glass-morph);
+    -webkit-backdrop-filter: blur(14px) saturate(185%) url(#glass-morph);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 45%, #000 100%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 45%, #000 100%);
+  }
+  /* Reflection sweep */
+  .card::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      rgba(255,255,255,0.16) 0%,
+      rgba(255,255,255,0.05) 22%,
+      rgba(255,255,255,0) 50%,
+      rgba(255,255,255,0.03) 100%
+    );
+  }
+  .card > :not(.glass-glow) { position: relative; z-index: 1; }
+  .card:hover .glass-glow { opacity: 1; }
+  .card-visual {
+    margin-bottom: 32px; aspect-ratio: 16/9; border-radius: 16px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #27272a, #18181b, #000); border: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.5s ease;
+  }
+  .card:hover .card-visual { border-color: rgba(255,255,255,0.1); }
+  .card-visual .glow {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,0.03);
+    filter: blur(40px); transition: all 0.7s ease;
+  }
+  .card:hover .card-visual .glow { background: rgba(255,255,255,0.06); }
+  .card-visual .grid-lines {
+    position: absolute; inset: 0; opacity: 0.025;
+    background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  .card-visual .card-thumb {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    display: block; border-radius: inherit;
+    transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .card:hover .card-thumb { transform: scale(1.04); }
+  .card-visual .vlabel {
+    position: absolute; bottom: 16px; left: 18px; font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: rgba(255,255,255,0.28);
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .tag {
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+    background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.45); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .card h4 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); font-weight: 500; letter-spacing: -0.02em; margin-bottom: 12px; transition: color 0.3s ease; }
+  .card-desc { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.38); margin-bottom: 32px; }
+  .card-foot { display: flex; align-items: center; justify-content: flex-end; margin-top: 8px; }
+  .card-foot .dur-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255,255,255,0.25); margin-bottom: 4px; }
+  .card-foot .dur-val { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.65); }
+  .card-cta { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.28); transition: color 0.3s ease; }
+  .card:hover .card-cta { color: #fff; }
+  .card-cta span { font-size: 12px; font-weight: 500; white-space: nowrap; }
+  @media (max-width: 640px) { .card-cta span { display: none; } }
+  .card-cta .circle {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;
+  }
+  .card:hover .card-cta .circle { background: #fff; color: #000; }
+  .card > a.card-link { position: absolute; inset: 0; z-index: 20; }
+
+  /* About */
+  #about {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 55%),
+      #14141a;
+    padding: 128px 0;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.04) inset;
+  }
+  @media (min-width: 768px) { #about { padding: 160px 0; } }
+  /* Match the works section width + side padding */
+  #about .wrap { max-width: 1640px; }
+  @media (min-width: 1024px) { #about .wrap { padding: 0 56px; } }
+  .about-top { padding-top: 0; }
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: 56px; }
+  @media (min-width: 900px) { .about-grid { grid-template-columns: 1.4fr 1fr; gap: 80px; } }
+  .about-statement { font-size: clamp(1.6rem, 3.4vw, 2.5rem); font-weight: 300; line-height: 1.25; letter-spacing: -0.02em; color: rgba(255,255,255,0.85); }
+  .about-statement em { font-style: italic; color: #fff; }
+  .about-body p { font-size: 15px; line-height: 1.75; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+  .about-body p:last-child { margin-bottom: 0; }
+  .focus-list { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+  .focus-item { border-top: 1px solid rgba(255,255,255,0.07); padding: 18px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .focus-item h5 { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.8); }
+  .focus-item p { font-size: 12px; color: rgba(255,255,255,0.3); text-align: right; }
+
+
+  /* Footer */
+  footer {
+    position: relative; z-index: 20; overflow: hidden;
+    background:
+      radial-gradient(130% 90% at 50% 100%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 55%),
+      #000;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .footer-wrap { position: relative; max-width: 1640px; margin: 0 auto; padding: 112px 24px 48px; }
+  @media (min-width: 1024px) { .footer-wrap { padding: 144px 56px 56px; } }
+
+  .footer-top {
+    display: grid; grid-template-columns: 1fr; gap: 56px;
+    align-items: center; margin-bottom: 88px;
+  }
+  @media (min-width: 900px) { .footer-top { grid-template-columns: 1fr auto; gap: 64px; } }
+
+  .footer-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+    color: rgba(255,255,255,0.45); margin-bottom: 28px;
+  }
+  .footer-cta h2 { font-size: clamp(2.6rem, 7vw, 6rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 44px; }
+  .footer-cta h2 em { font-style: italic; }
+  .get-touch {
+    position: relative; display: inline-flex; align-items: center;
+    height: 56px;
+    background: #fff; border-radius: 999px; cursor: pointer;
+    overflow: hidden;
+    padding: 0 34px 0 38px;
+    gap: 0;
+    font-size: 16px; font-weight: 500; color: #000;
+    transition: padding 0.35s cubic-bezier(0.34,1.56,0.64,1), gap 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease;
+  }
+  .get-touch:hover { padding: 0 28px 0 34px; gap: 10px; background: #f0f0f0; }
+  .get-touch:active { transform: scale(0.97); }
+  .get-touch .touch-label {
+    font-size: 16px; font-weight: 500; color: #000;
+    white-space: nowrap; padding: 0; line-height: 1;
+  }
+  .get-touch .touch-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 0; height: 22px; overflow: hidden; color: #000;
+    transition: width 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+    opacity: 0; flex-shrink: 0;
+  }
+  .get-touch:hover .touch-icon { width: 20px; opacity: 1; }
+
+
+  /* ── Meta row ── */
+  .footer-meta {
+    display: flex; flex-direction: column; gap: 24px; padding-top: 36px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  @media (min-width: 768px) { .footer-meta { flex-direction: row; justify-content: space-between; align-items: center; } }
+  .footer-status { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.5); }
+  .footer-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.5); animation: statusPulse 2.4s ease-out infinite; }
+  @keyframes statusPulse { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.45); } 70%,100% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
+  .footer-status .clock { color: rgba(255,255,255,0.75); font-variant-numeric: tabular-nums; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 28px; }
+  .footer-links a {
+    position: relative; font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.5);
+    transition: color 0.25s var(--ease);
+  }
+  .footer-links a::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 100%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+  .footer-links a:hover { color: #fff; }
+  .footer-links a:hover::after { transform: scaleX(1); }
+
+  /* ── Giant wordmark ── */
+  .footer-wordmark {
+    margin: 64px 0 28px; line-height: 0.9; text-align: center; white-space: nowrap;
+    font-family: "Syne", system-ui, sans-serif;
+    font-weight: 700; letter-spacing: -0.03em;
+    font-size: clamp(2.6rem, 12.4vw, 13rem);
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.42) 0%,
+      rgba(255,255,255,0.30) 45%,
+      rgba(255,255,255,0.16) 72%,
+      rgba(255,255,255,0.08) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    user-select: none; pointer-events: none;
+  }
+  .footer-wordmark em { font-style: italic; }
+
+  .footer-bottom {
+    display: flex; flex-direction: column; gap: 18px; padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.07); align-items: flex-start;
+  }
+  @media (min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; align-items: center; } }
+  .copyright { font-size: 12px; font-weight: 300; letter-spacing: 0.02em; color: rgba(255,255,255,0.28); }
+  .to-top {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    background: none; border: none; font: inherit;
+    font-size: 13px; color: rgba(255,255,255,0.45); transition: color 0.25s var(--ease);
+  }
+  .to-top:hover { color: #fff; }
+  .to-top svg { transition: transform 0.3s var(--ease); }
+  .to-top:hover svg { transform: translateY(-3px); }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .blob { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG filters (glass + gooey) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="glass-effect" x="-50%" y="-50%" width="200%" height="200%">
+      <feTurbulence baseFrequency="0.005" numOctaves="1" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.3" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0.02  0 1 0 0 0.02  0 0 1 0 0.05  0 0 0 0.9 0" />
+    </filter>
+    <!-- iOS-26 style liquid-glass: edge-concentrated refraction + chromatic aberration.
+         Uses a precomputed displacement map (neutral center, ramps at the rim) so the
+         background bends only at the edges like a real glass bevel. -->
+    <filter id="glass-morph" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feImage href="liquid-displace.png" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%" result="map" />
+      <!-- three passes at slightly different scales = RGB split (chromatic aberration) -->
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="56" xChannelSelector="R" yChannelSelector="G" result="dR" />
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="49" xChannelSelector="R" yChannelSelector="G" result="dG" />
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G" result="dB" />
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
+      <feBlend in="cR" in2="cG" mode="screen" result="cRG" />
+      <feBlend in="cRG" in2="cB" mode="screen" />
+    </filter>
+    <filter id="gooey-filter" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="gooey" />
+      <feComposite in="SourceGraphic" in2="gooey" operator="atop" />
+    </filter>
+  </defs>
+</svg>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero" data-screen-label="Hero">
+  <div class="mesh" id="shader-container"></div>
+  <div class="grain"></div>
+  <div class="hero-veil"></div>
+
+  <header class="nav">
+    <div class="logo"><img src="favicon-dark.svg" alt="Aditya Rajput" width="28" height="28" style="display:block;" /></div>
+    <nav class="nav-links">
+      <a href="#work" style="font-size: 14px">Work</a>
+      <a href="#about" style="font-size: 14px">About</a>
+      <a href="https://drive.google.com/file/d/1ib9xADUGp1D28PVdrbJOZvpXoiq7HxqR/view" target="_blank" rel="noopener" style="font-size: 14px">Resume</a>
+    </nav>
+    <a id="gooey-btn" href="mailto:design.adityarajput@gmail.com">
+      <span class="talk">Let's Connect</span>
+      <span class="arrow">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+      </span>
+    </a>
+  </header>
+
+  <main class="hero-main">
+    <div class="hero-inner">
+      <h1 style="font-weight: 500"><em class="serif" style="font-weight: 500">Hi! I'm Aditya</em><br />Product Designer</h1>
+      <div class="glass-card" style="border-radius: 60px">
+        <div class="glass-glow"></div>
+        <p class="lead" style="font-weight: 400; font-size: 16px; color: rgba(255,255,255,0.78); margin-bottom: 18px; line-height: 1.6;">Focused on building scalable platforms, intelligent workflows, and experiences that drive measurable business impact.</p>
+        <p class="hero-meta" style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.32); letter-spacing: 0.16em; margin-bottom: 16px;">4.5+ YEARS  ·  AI  ·  SAAS  ·  DESIGN SYSTEMS</p>
+        <p class="hero-name" style="font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55); letter-spacing: 0.02em; margin-bottom: 24px;">Aditya Rajput &nbsp;·&nbsp; Product Designer</p>
+        <div class="hero-btns">
+          <a href="#work" class="btn btn-solid">View Case Studies</a>
+          <a href="https://drive.google.com/file/d/1ib9xADUGp1D28PVdrbJOZvpXoiq7HxqR/view" target="_blank" rel="noopener" class="btn btn-ghost">Resume</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <a href="#work" class="scroll-indicator" aria-label="Scroll to work">
+    <span class="scroll-label">View Work</span>
+    <div class="scroll-arrow">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 13l7 7 7-7"/></svg>
+    </div>
+  </a>
+
+</div>
+
+<!-- Three.js Shader Lines hero background -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/89/three.min.js"></script>
+<script>
+(function () {
+  var container = document.getElementById("shader-container");
+  if (!container || !window.THREE) return;
+  var THREE = window.THREE;
+
+  var camera = new THREE.Camera();
+  camera.position.z = 1;
+  var scene = new THREE.Scene();
+  var geometry = new THREE.PlaneBufferGeometry(2, 2);
+
+  var uniforms = {
+    time:       { type: "f",  value: 1.0 },
+    resolution: { type: "v2", value: new THREE.Vector2() }
+  };
+
+  var vertexShader = "void main() { gl_Position = vec4( position, 1.0 ); }";
+
+  var fragmentShader = [
+    "#define TWO_PI 6.2831853072",
+    "#define PI 3.14159265359",
+    "precision highp float;",
+    "uniform vec2 resolution;",
+    "uniform float time;",
+    "float random (in float x) { return fract(sin(x)*1e4); }",
+    "float random (vec2 st) { return fract(sin(dot(st.xy, vec2(12.9898,78.233)))*43758.5453123); }",
+    "void main(void) {",
+    "  vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);",
+    "  vec2 fMosaicScal = vec2(4.0, 2.0);",
+    "  vec2 vScreenSize = vec2(256.0,256.0);",
+    "  uv.x = floor(uv.x * vScreenSize.x / fMosaicScal.x) / (vScreenSize.x / fMosaicScal.x);",
+    "  uv.y = floor(uv.y * vScreenSize.y / fMosaicScal.y) / (vScreenSize.y / fMosaicScal.y);",
+    "  float t = time*0.06+random(uv.x)*0.4;",
+    "  float lineWidth = 0.0008;",
+    "  vec3 color = vec3(0.0);",
+    "  for(int j = 0; j < 3; j++){",
+    "    for(int i=0; i < 5; i++){",
+    "      color[j] += lineWidth*float(i*i) / abs(fract(t - 0.01*float(j)+float(i)*0.01)*1.0 - length(uv));",
+    "    }",
+    "  }",
+    "  gl_FragColor = vec4(color[2],color[1],color[0],1.0);",
+    "}"
+  ].join("\n");
+
+  var material = new THREE.ShaderMaterial({
+    uniforms: uniforms,
+    vertexShader: vertexShader,
+    fragmentShader: fragmentShader
+  });
+
+  var mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+
+  var renderer = new THREE.WebGLRenderer();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  container.appendChild(renderer.domElement);
+
+  function onResize() {
+    var rect = container.getBoundingClientRect();
+    renderer.setSize(rect.width, rect.height);
+    uniforms.resolution.value.x = renderer.domElement.width;
+    uniforms.resolution.value.y = renderer.domElement.height;
+  }
+  onResize();
+  window.addEventListener("resize", onResize, false);
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!reduce) uniforms.time.value += 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+<!-- ═══════════════ SELECTED WORKS ═══════════════ -->
+<section class="block" id="work" data-screen-label="Selected Works">
+  <div class="work-wave" aria-hidden="true"><canvas id="work-wave-canvas"></canvas></div>
+  <div class="wrap">
+    <div class="works-head reveal">
+      <h2 class="eyebrow">Portfolio</h2>
+      <h3>Selected Works</h3>
+    </div>
+    <div class="works-grid" id="works-grid"></div>
+  </div>
+</section>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<section class="block" id="about" data-screen-label="About">
+  <div class="wrap">
+    <div class="about-top">
+      <div class="about-grid">
+        <div class="reveal">
+          <h2 class="eyebrow" style="font-size: 14px; margin: 0px 0px 16px">About</h2>
+          <p class="about-statement" style="font-family: &quot;Plus Jakarta Sans&quot;">I design <em>systems</em> that make complex products feel <em>obvious</em>.
+
+
+Blending <em>workflows</em>, <em>design systems</em>, and <em>product thinking</em>, I build experiences that <em>scale</em> without losing <em>clarity</em>.</p>
+        </div>
+        <div class="about-body reveal">
+          <p style="font-size: 16px">I’ve designed products across fintech, e-commerce, and AI platforms—from shaping core banking workflows to building multi-brand systems that scale across products.
+</p>
+          <p style="font-size: 16px">My work sits at the intersection of craft and infrastructure: obsessing over the details of a single interaction while building the governance and component logic that lets a whole team move quickly without drifting apart.</p>
+          <div class="focus-list">
+            <div class="focus-item"><h5 style="font-size: 16px">Design Systems</h5><p style="color: rgba(255, 255, 255, 0.49); font-size: 14px">Tokens · Components · Governance</p></div>
+            <div class="focus-item"><h5 style="font-size: 16px">Product Design</h5><p style="color: rgba(255, 255, 255, 0.506); font-size: 14px">FinTech · E-commerce · SaaS</p></div>
+            <div class="focus-item"><h5 style="font-size: 16px">AI-Driven UX</h5><p style="color: rgba(255, 255, 255, 0.506); font-size: 14px">Adaptive &amp; generative interfaces</p></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer id="resume" data-screen-label="Footer">
+  <div class="footer-wrap">
+    <div class="footer-top">
+      <div class="footer-cta reveal">
+        <p class="footer-eyebrow">Available for select projects — 2026</p>
+        <h2>Have a project in mind? <br class="hidden-md" /><span class="serif" style="font-weight: 200; font-size: 94px">Let's build it.</span></h2>
+        <a href="mailto:design.adityarajput@gmail.com" class="get-touch">
+          <span class="touch-label">Get in Touch</span>
+          <span class="touch-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" stroke-linecap="round" stroke-linejoin="round"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 7l9.47 6.31a1 1 0 001.06 0L22 7"/></svg>
+          </span>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-meta" style="padding: 36px 0px 13px">
+      <div class="footer-status">
+        <span class="dot"></span> Currently in New Delhi, IND · <span class="clock" id="clock">--:--</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/designbyaditya/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:design.adityarajput@gmail.com">Email</a>
+        <a href="https://drive.google.com/file/d/1ib9xADUGp1D28PVdrbJOZvpXoiq7HxqR/view" target="_blank" rel="noopener">Resume</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="copyright">© <span id="year"></span> · Designed &amp; built with care.</p>
+      <button class="to-top" id="to-top" type="button">
+        Back to top
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7" /></svg>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ── Projects data ──
+  var projects = [
+    {
+      title: "DeepSeas: AI-Native Cybersecurity Platform",
+      description: "AI-driven MDR platform for real-time threat detection and response. Simplifies complex security workflows into intuitive, actionable experiences\u2014even for non-experts.",
+      tags: ["Cybersecurity", "SaaS", "AI Workflows", "Enterprise", "Dashboard Design"],
+      visual: "Cybersecurity",
+      image: "deepseas-opt.jpg",
+      href: "https://www.figma.com/proto/Op9amBPe6nCoTb0QNjZZkK/DeepSeas-SaaS-Website-2?node-id=58037-21010&viewport=940%2C132%2C0.06&t=ko6WtwZT8cVcjepb-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=58037%3A21010&page-id=57995%3A15416"
+    },
+    {
+      title: "Munro/Mathers: Multi-Brand E-Commerce System",
+      description: "Architected a token-driven design system across 15+ brands, improving AOV by 17% and reducing UI QA overhead by 75%.",
+      tags: ["E-Commerce", "Design Systems", "Token Architecture", "Web"],
+      visual: "E-Commerce",
+      image: "munro-mathers.jpg",
+      href: "https://www.figma.com/proto/d7gJF8DY1jh6HS86UUHG73/Mathers-case-study?node-id=1-491&viewport=687%2C350%2C0.27&t=FuRNdIhpf0qjwSMo-1&scaling=contain&content-scaling=fixed&page-id=0%3A1"
+    },
+    {
+      title: "Account Aggregator Flow",
+      description: "Designed a compliant, low-friction financial data-sharing experience. Simplified multi-bank linking while building trust in high-risk user flows.",
+      tags: ["FinTech", "Mobile App", "Onboarding", "Data Consent", "B2C"],
+      visual: "FinTech",
+      image: "account-aggregator.jpg",
+      href: "https://www.figma.com/proto/M9L8J8306WtKa1LdsrbuRx/Kotak-Account-Aggregator-PF?node-id=0-1202&viewport=958%2C60%2C0.06&t=4D7RqaIiXdGABu2a-1&scaling=contain&content-scaling=fixed&starting-point-node-id=0%3A1202&page-id=0%3A1"
+    },
+    {
+      title: "ABB: Enterprise Iconography System",
+      description: "Built a scalable icon system across industrial hardware and digital platforms. Standardized assets and improved consistency across global product teams.",
+      tags: ["Industrial Automation", "Design Systems", "Iconography", "Hardware & Web"],
+      visual: "Iconography",
+      image: "abb-iconography.jpg",
+      href: "https://www.figma.com/proto/h5QWVINiQqBBQQ3GmDv8IA/Icon-design-and-guidelines?node-id=0-850&viewport=976%2C184%2C0.03&t=jimuFNvDxAXgrsRW-1&scaling=contain&content-scaling=fixed&page-id=0%3A1"
+    }
+  ];
+
+  var arrowSvg = '<svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M17 7H7M17 7V17"/></svg>';
+
+  var grid = document.getElementById("works-grid");
+  projects.forEach(function (p, i) {
+    var wrapDiv = document.createElement("div");
+    wrapDiv.className = "tilt reveal";
+    wrapDiv.style.transitionDelay = (i * 0.07) + "s";
+
+    var tags = p.tags.map(function (t) { return '<span class="tag">' + t + "</span>"; }).join("");
+    var link = p.href ? '<a class="card-link" href="' + p.href + '" target="_blank" rel="noopener" aria-label="View ' + p.title + '"></a>' : "";
+
+    wrapDiv.innerHTML =
+      '<div class="tilt-inner">' +
+        '<div class="card">' +
+          '<div class="glass-glow"></div>' +
+          link +
+          '<div class="card-visual">' +
+            (p.image
+              ? '<img class="card-thumb" src="' + p.image + '" alt="' + p.title + '" loading="lazy">'
+              : '<div class="grid-lines"></div><div class="glow"></div>') +
+            '<div class="vlabel">' + p.visual + "</div>" +
+          "</div>" +
+          '<div class="tags">' + tags + "</div>" +
+          "<h4>" + p.title + "</h4>" +
+          '<p class="card-desc">' + p.description + "</p>" +
+          '<div class="card-foot">' +
+            '<div class="card-cta"><span>View Case Study</span><div class="circle">' + arrowSvg + "</div></div>" +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    grid.appendChild(wrapDiv);
+  });
+
+  // ── Tilt cards ──
+  document.querySelectorAll(".tilt").forEach(function (tilt) {
+    var inner = tilt.querySelector(".tilt-inner");
+    tilt.addEventListener("mousemove", function (e) {
+      var rect = tilt.getBoundingClientRect();
+      var x = (e.clientX - rect.left) / rect.width;
+      var y = (e.clientY - rect.top) / rect.height;
+      var rotateY = (x - 0.5) * 10;
+      var rotateX = (0.5 - y) * 10;
+      inner.style.transform = "rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg)";
+      var g = tilt.querySelector(".glass-glow");
+      if (g) { g.style.setProperty("--gx", (e.clientX - rect.left) + "px"); g.style.setProperty("--gy", (e.clientY - rect.top) + "px"); }
+    });
+    tilt.addEventListener("mouseleave", function () {
+      inner.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+  });
+
+  // ── Scroll reveals ──
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+  // ── Year ──
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // ── Footer: live local clock (Bengaluru / IST) ──
+  var clockEl = document.getElementById("clock");
+  function tickClock() {
+    if (!clockEl) return;
+    var t = new Date().toLocaleTimeString("en-GB", {
+      hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata"
+    });
+    clockEl.textContent = t + " IST";
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  // ── Footer: back to top ──
+  var toTop = document.getElementById("to-top");
+  if (toTop) toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+
+
+  // ── Frost light follows cursor over glass cards ──
+  document.querySelectorAll(".glass-card").forEach(function (card) {
+    var glow = card.querySelector(".glass-glow");
+    if (!glow) return;
+    card.addEventListener("mousemove", function (e) {
+      var rect = card.getBoundingClientRect();
+      glow.style.setProperty("--gx", (e.clientX - rect.left) + "px");
+      glow.style.setProperty("--gy", (e.clientY - rect.top) + "px");
+    });
+  });
+})();
+</script>
+
+<!-- Dynamic wave canvas background for the work area -->
+<script>
+(function () {
+  var canvas = document.getElementById("work-wave-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var SCALE = 5;
+  var width, height, imageData, data;
+
+  function resize() {
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    if (!w || !h) return;
+    canvas.width = w;
+    canvas.height = h;
+    width = Math.floor(canvas.width / SCALE);
+    height = Math.floor(canvas.height / SCALE);
+    imageData = ctx.createImageData(width, height);
+    data = imageData.data;
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("load", resize);
+  resize();
+
+  // Precomputed trig lookup tables (fast sin/cos)
+  var SIN = new Float32Array(1024), COS = new Float32Array(1024);
+  for (var i = 0; i < 1024; i++) {
+    var ang = (i / 1024) * Math.PI * 2;
+    SIN[i] = Math.sin(ang); COS[i] = Math.cos(ang);
+  }
+  var TWO_PI = Math.PI * 2;
+  function fastSin(x) { return SIN[Math.floor(((x % TWO_PI) / TWO_PI) * 1024) & 1023]; }
+  function fastCos(x) { return COS[Math.floor(((x % TWO_PI) / TWO_PI) * 1024) & 1023]; }
+
+  var startTime = Date.now();
+  var visible = false, running = false;
+
+  function render() {
+    if (!visible) { running = false; return; }
+    if (!data) { resize(); if (!data) { requestAnimationFrame(render); return; } }
+    var time = (Date.now() - startTime) * 0.001;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        var u_x = (2 * x - width) / height;
+        var u_y = (2 * y - height) / height;
+        var a = 0, d = 0;
+        for (var k = 0; k < 3; k++) {
+          a += fastCos(k - d + time * 0.5 - a * u_x);
+          d += fastSin(k * u_y + a);
+        }
+        var wave = (fastSin(a) + fastCos(d)) * 0.5;
+        var intensity = 0.3 + 0.4 * wave;
+        var baseVal = 0.1 + 0.15 * fastCos(u_x + u_y + time * 0.3);
+        var blueAccent = 0.2 * fastSin(a * 1.5 + time * 0.2);
+        var purpleAccent = 0.15 * fastCos(d * 2 + time * 0.1);
+        var r = Math.max(0, Math.min(1, baseVal + purpleAccent * 0.8)) * intensity;
+        var g = Math.max(0, Math.min(1, baseVal + blueAccent * 0.6)) * intensity;
+        var b = Math.max(0, Math.min(1, baseVal + blueAccent * 1.2 + purpleAccent * 0.4)) * intensity;
+        var idx = (y * width + x) * 4;
+        data[idx] = r * 255;
+        data[idx + 1] = g * 255;
+        data[idx + 2] = b * 255;
+        data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+    if (SCALE > 1) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(canvas, 0, 0, width, height, 0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(render);
+  }
+
+  // Only animate while the work area is on screen (saves CPU)
+  var section = document.getElementById("work");
+  if (section && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !running) { running = true; requestAnimationFrame(render); }
+    }, { rootMargin: "200px 0px 200px 0px" }).observe(section);
+  } else {
+    visible = true; running = true; requestAnimationFrame(render);
+  }
+})();
+</script>
+</body>
+</html>
